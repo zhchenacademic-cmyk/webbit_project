@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>選一台車，去一個地方</title>
+<style>
+  :root{
+    --bg:#f6f3ee; --ink:#1f2328; --muted:#5d636b; --card:#ffffff;
+    --accent:#c8553d; --line:#e4ded4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; padding:32px 16px 48px;
+    transition:background .6s;
+  }
+  header{text-align:center; margin-bottom:24px}
+  header h1{font-size:clamp(1.6rem,3.5vw,2.4rem); letter-spacing:.08em}
+  header p{color:var(--muted); margin-top:6px}
+
+  .stage{position:relative; width:min(960px,100%)}
+  .viewport{overflow:hidden; border-radius:20px; background:var(--card);
+    box-shadow:0 20px 50px -20px rgba(0,0,0,.25)}
+  .track{display:flex; transition:transform .6s cubic-bezier(.65,.05,.25,1)}
+  .slide{min-width:100%; display:grid; grid-template-columns:1.35fr 1fr}
+  .scene{aspect-ratio:16/10; width:100%; display:block}
+  .info{padding:32px 30px; display:flex; flex-direction:column; gap:14px}
+  .tag{align-self:flex-start; font-size:.8rem; font-weight:700; letter-spacing:.1em;
+    padding:4px 10px; border-radius:999px; color:#fff}
+  .info h2{font-size:1.9rem}
+  .info .lead{font-weight:700; color:var(--accent)}
+  .info p{line-height:1.8; color:var(--muted)}
+  .specs{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:auto;
+    border-top:1px solid var(--line); padding-top:14px}
+  .specs div{font-size:.78rem; color:var(--muted)}
+  .specs b{display:block; font-size:1rem; color:var(--ink); margin-top:2px}
+
+  .nav{position:absolute; top:50%; transform:translateY(-50%); width:52px; height:52px;
+    border-radius:50%; border:none; background:#fff; color:var(--ink); font-size:1.5rem;
+    cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.18); transition:transform .2s, background .2s; z-index:2}
+  .nav:hover{background:var(--accent); color:#fff; transform:translateY(-50%) scale(1.08)}
+  .nav:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+  .prev{left:-26px} .next{right:-26px}
+
+  .dots{display:flex; gap:10px; justify-content:center; margin-top:22px; flex-wrap:wrap}
+  .dot{border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 16px;
+    cursor:pointer; font:inherit; font-size:.9rem; color:var(--muted); transition:all .25s}
+  .dot[aria-current="true"]{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .counter{text-align:center; color:var(--muted); margin-top:10px; font-size:.85rem}
+
+  /* animations */
+  .spin{transform-box:fill-box; transform-origin:center; animation:spin 1.4s linear infinite}
+  .spin.slow{animation-duration:3.5s}
+  .spin.fast{animation-duration:.5s}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .drift{animation:drift 30s linear infinite}
+  @keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(900px)}}
+  .bob{animation:bob 1.2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-2px)}}
+  .weave{animation:weave 4s ease-in-out infinite}
+  @keyframes weave{0%,100%{transform:translate(0,0)}25%{transform:translate(40px,-14px)}50%{transform:translate(90px,0)}75%{transform:translate(40px,14px)}}
+  .twinkle{animation:twinkle 2.4s ease-in-out infinite}
+  @keyframes twinkle{50%{opacity:.2}}
+  .glide{animation:glide 6s ease-in-out infinite}
+  @keyframes glide{50%{transform:translateX(30px)}}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+  @media (max-width:760px){
+    .slide{grid-template-columns:1fr}
+    .info{padding:22px}
+    .prev{left:8px} .next{right:8px}
+    .nav{top:28%; width:44px; height:44px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>選一台車，去一個地方</h1>
+  <p>點左右按鈕切換車款，看看每台車會帶你去哪裡</p>
+</header>
+
+<main class="stage">
+  <button class="nav prev" aria-label="上一台">‹</button>
+  <div class="viewport">
+    <div class="track" id="track">
+
+      <!-- 1. 牛車 -->
+      <section class="slide" data-bg="#f3efe2" aria-label="牛車">
+        <svg class="scene" viewBox="0 0 800 500" role="img" aria-label="牛車走在鄉間小路，兩旁是稻田">
+          <defs>
+            <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8f2"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#sky1)"/>
+          <circle cx="670" cy="90" r="42" fill="#ffd54f"/>
+          <g class="drift"><ellipse cx="120" cy="80" rx="50" ry="16" fill="#fff"/><ellipse cx="150" cy="70" rx="34" ry="18" fill="#fff"/></g>
+          <g class="drift" style="animation-delay:-14s"><ellipse cx="80" cy="130" rx="40" ry="12" fill="#fff" opacity=".9"/></g>
+          <polygon points="0,230 120,150 230,210 360,140 500,215 640,160 800,220 800,260 0,260" fill="#6fa96a"/>
+          <polygon points="0,250 180,195 330,245 520,200 800,250 800,280 0,280" fill="#5a9a58"/>
+          <rect y="260" width="800" height="240" fill="#a5d06a"/>
+          <!-- paddy rows -->
+          <g stroke="#7fb24a" stroke-width="3">
+            <line x1="0" y1="290" x2="800" y2="290"/><line x1="0" y1="325" x2="800" y2="325"/>
+            <line x1="0" y1="370" x2="800" y2="370"/><line x1="0" y1="425" x2="800" y2="425"/>
+            <line x1="0" y1="490" x2="800" y2="490"/>
+          </g>
+          <!-- farmhouse -->
+          <rect x="600" y="225" width="70" height="45" fill="#f2e3c4"/><polygon points="592,228 635,198 678,228" fill="#b5523b"/><rect x="628" y="245" width="14" height="25" fill="#7a4a2a"/>
+          <!-- path -->
+          <polygon points="360,260 440,260 800,500 0,500" fill="#d8b47c"/>
+          <polygon points="390,260 410,260 520,500 280,500" fill="#e3c48f" opacity=".6"/>
+          <!-- ox cart -->
+          <g transform="translate(250,300)">
+            <g class="bob">
+              <!-- ox -->
+              <rect x="-10" y="95" width="10" height="45" fill="#5b3b22"/><rect x="60" y="95" width="10" height="45" fill="#5b3b22"/>
+              <rect x="10" y="95" width="10" height="45" fill="#4a2f1b"/><rect x="80" y="95" width="10" height="45" fill="#4a2f1b"/>
+              <ellipse cx="40" cy="85" rx="65" ry="35" fill="#7a5032"/>
+              <ellipse cx="-30" cy="72" rx="24" ry="20" fill="#7a5032"/>
+              <path d="M-42 56 q-18 -14 -10 -26 M-18 56 q18 -14 10 -26" stroke="#efe6d4" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <circle cx="-36" cy="70" r="3" fill="#1b1b1b"/>
+              <ellipse cx="-44" cy="84" rx="10" ry="7" fill="#c99b7a"/>
+              <path d="M105 80 q14 20 4 40" stroke="#7a5032" stroke-width="5" fill="none"/>
+              <!-- shaft -->
+              <rect x="60" y="66" width="140" height="7" fill="#8b5a2b"/>
+              <!-- cart -->
+              <rect x="170" y="40" width="170" height="55" rx="4" fill="#a8743f"/>
+              <g stroke="#7d5229" stroke-width="3"><line x1="170" y1="58" x2="340" y2="58"/><line x1="170" y1="76" x2="340" y2="76"/></g>
+              <!-- hay -->
+              <path d="M180 40 q40 -40 80 -10 q30 -30 70 10 z" fill="#e9c75a"/>
+              <!-- farmer -->
+              <rect x="190" y="0" width="22" height="40" rx="6" fill="#3f6fb5"/>
+              <circle cx="201" cy="-10" r="11" fill="#f1c9a0"/>
+              <polygon points="176,-14 201,-38 226,-14" fill="#d9b46a"/>
+            </g>
+            <g class="spin slow">
+              <circle cx="255" cy="110" r="42" fill="none" stroke="#5b3b22" stroke-width="8"/>
+              <g stroke="#5b3b22" stroke-width="5"><line x1="255" y1="70" x2="255" y2="150"/><line x1="215" y1="110" x2="295" y2="110"/><line x1="227" y1="82" x2="283" y2="138"/><line x1="283" y1="82" x2="227" y2="138"/></g>
+              <circle cx="255" cy="110" r="8" fill="#5b3b22"/>
+            </g>
+          </g>
+          <!-- egret -->
+          <g transform="translate(650,360)"><ellipse cx="0" cy="0" rx="16" ry="9" fill="#fff"/><path d="M10 -4 q10 -18 18 -14" stroke="#fff" stroke-width="4" fill="none"/><line x1="-2" y1="8" x2="-2" y2="26" stroke="#333" stroke-width="2"/></g>
+        </svg>
+        <div class="info">
+          <span class="tag" style="background:#7a5032">慢活鄉村</span>
+          <h2>牛車</h2>
+          <div class="lead">在鄉間小路，慢慢看田野風光</div>
+          <p>老黃牛拉著木輪車，嘎吱嘎吱走在黃土小路上。兩旁是綠油油的稻田、白鷺鷥和遠方的農舍。時速只有幾公里，但沿途每一陣風、每一片稻浪你都看得到。趕時間的人不適合，想放空的人最適合。</p>
+          <div class="specs">
+            <div>速度<b>約 4 km/h</b></div>
+            <div>動力<b>1 頭牛</b></div>
+            <div>適合<b>田間小路</b></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 摩托車 -->
+      <section class="slide" data-bg="#f6ece4" aria-label="摩托車">
+        <svg class="scene" viewBox="0 0 800 500" role="img" aria-label="摩托車在塞車的車流中穿梭">
+          <defs>
+            <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9e7a"/><stop offset="1" stop-color="#ffe0c2"/></linearGradient>
+            <g id="car">
+              <rect x="0" y="20" width="130" height="42" rx="12"/>
+              <path d="M22 22 q14 -26 40 -26 h20 q22 0 34 26z"/>
+              <path d="M34 20 q10 -16 28 -16 h18 q16 0 24 16z" fill="#bfe3f5"/>
+              <circle cx="30" cy="62" r="14" fill="#222"/><circle cx="102" cy="62" r="14" fill="#222"/>
+              <rect x="122" y="30" width="8" height="10" rx="2" fill="#ff3b30"/>
+            </g>
+          </defs>
+          <rect width="800" height="500" fill="url(#sky2)"/>
+          <!-- buildings -->
+          <g fill="#8c7b8f">
+            <rect x="0" y="90" width="90" height="180"/><rect x="100" y="130" width="70" height="140"/>
+            <rect x="180" y="60" width="100" height="210"/><rect x="300" y="110" width="80" height="160"/>
+            <rect x="400" y="40" width="90" height="230"/><rect x="510" y="120" width="70" height="150"/>
+            <rect x="600" y="80" width="110" height="190"/><rect x="720" y="140" width="80" height="130"/>
+          </g>
+          <g fill="#ffe7a8" opacity=".8">
+            <rect x="200" y="80" width="14" height="14"/><rect x="230" y="80" width="14" height="14"/><rect x="200" y="110" width="14" height="14"/><rect x="250" y="140" width="14" height="14"/>
+            <rect x="420" y="60" width="14" height="14"/><rect x="450" y="90" width="14" height="14"/><rect x="420" y="150" width="14" height="14"/>
+            <rect x="620" y="100" width="14" height="14"/><rect x="660" y="130" width="14" height="14"/><rect x="20" y="110" width="14" height="14"/>
+          </g>
+          <!-- signs -->
+          <rect x="300" y="130" width="40" height="70" fill="#e23d3d"/><text x="320" y="160" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">小</text><text x="320" y="185" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">吃</text>
+          <!-- traffic light -->
+          <rect x="745" y="170" width="8" height="110" fill="#333"/><rect x="733" y="140" width="32" height="70" rx="6" fill="#222"/>
+          <circle cx="749" cy="156" r="8" fill="#ff3b30"/><circle cx="749" cy="176" r="8" fill="#553"/><circle cx="749" cy="196" r="8" fill="#353"/>
+          <!-- road -->
+          <rect y="270" width="800" height="230" fill="#4b4b50"/>
+          <g fill="#f2f2f2"><rect x="20" y="345" width="60" height="6"/><rect x="160" y="345" width="60" height="6"/><rect x="300" y="345" width="60" height="6"/><rect x="440" y="345" width="60" height="6"/><rect x="580" y="345" width="60" height="6"/><rect x="720" y="345" width="60" height="6"/>
+            <rect x="20" y="425" width="60" height="6"/><rect x="160" y="425" width="60" height="6"/><rect x="300" y="425" width="60" height="6"/><rect x="440" y="425" width="60" height="6"/><rect x="580" y="425" width="60" height="6"/><rect x="720" y="425" width="60" height="6"/></g>
+          <!-- traffic -->
+          <use href="#car" x="10" y="268" fill="#3d7fd9"/><use href="#car" x="190" y="268" fill="#f0c02f"/><use href="#car" x="370" y="268" fill="#e8e8e8"/><use href="#car" x="560" y="268" fill="#d64545"/>
+          <use href="#car" x="-40" y="420" fill="#5aa469"/><use href="#car" x="150" y="420" fill="#2f2f36"/><use href="#car" x="340" y="420" fill="#f08a3c"/><use href="#car" x="530" y="420" fill="#9a6fd1"/>
+          <!-- scooter -->
+          <g class="weave">
+            <g transform="translate(230,345)">
+              <g stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"><line x1="-70" y1="20" x2="-30" y2="20"/><line x1="-80" y1="40" x2="-35" y2="40"/><line x1="-60" y1="58" x2="-25" y2="58"/></g>
+              <path d="M0 50 q0 -26 30 -26 h40 l20 -30 h10 l-14 40 q24 4 28 26 z" fill="#2bb3a3"/>
+              <rect x="88" y="-12" width="22" height="6" rx="3" fill="#222"/>
+              <circle cx="14" cy="58" r="16" fill="#222"/><circle cx="14" cy="58" r="6" fill="#bbb"/>
+              <circle cx="104" cy="58" r="16" fill="#222"/><circle cx="104" cy="58" r="6" fill="#bbb"/>
+              <circle cx="122" cy="26" r="6" fill="#fff6a0"/>
+              <!-- rider -->
+              <path d="M40 24 l14 -40 h20 l6 40z" fill="#384b8f"/>
+              <path d="M70 -10 l26 4" stroke="#384b8f" stroke-width="9" stroke-linecap="round"/>
+              <circle cx="64" cy="-28" r="17" fill="#ffcc33"/><path d="M66 -32 h16 v10 h-12z" fill="#333"/>
+            </g>
+          </g>
+        </svg>
+        <div class="info">
+          <span class="tag" style="background:#2bb3a3">都市穿梭</span>
+          <h2>摩托車</h2>
+          <div class="lead">在塞車的車流中，東鑽西鑽</div>
+          <p>下班尖峰時間，汽車排成一條動也不動的長龍，只有你騎著機車靈活地在車陣間找縫隙，一路鑽到停止線最前面。停車方便、油錢省，巷口買杯手搖飲也不用找車位，是城市通勤最有效率的夥伴。（記得戴安全帽、注意安全！）</p>
+          <div class="specs">
+            <div>速度<b>約 50 km/h</b></div>
+            <div>乘客<b>1–2 人</b></div>
+            <div>適合<b>市區通勤</b></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Safari 越野車 -->
+      <section class="slide" data-bg="#f5ecd6" aria-label="Safari 越野車">
+        <svg class="scene" viewBox="0 0 800 500" role="img" aria-label="越野車在非洲草原上觀看長頸鹿和大象">
+          <defs>
+            <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9d3c"/><stop offset=".6" stop-color="#ffd27a"/><stop offset="1" stop-color="#fff0c2"/></linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#sky3)"/>
+          <circle cx="560" cy="250" r="90" fill="#ff7a2f" opacity=".9"/>
+          <!-- birds -->
+          <g stroke="#5a3a1a" stroke-width="3" fill="none"><path d="M200 90 q10 -10 20 0 q10 -10 20 0"/><path d="M250 120 q8 -8 16 0 q8 -8 16 0"/></g>
+          <!-- distant ground -->
+          <path d="M0 270 q200 -20 400 0 t400 0 v230 h-800z" fill="#c9922f"/>
+          <!-- acacia -->
+          <g transform="translate(120,150)">
+            <path d="M58 130 l6 -60 l-30 -30 M64 80 l30 -40" stroke="#3b2414" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <ellipse cx="60" cy="34" rx="110" ry="24" fill="#3e4a1f"/>
+            <ellipse cx="20" cy="22" rx="60" ry="16" fill="#4c5a26"/>
+          </g>
+          <!-- elephant -->
+          <g transform="translate(600,210)" fill="#7d7a76">
+            <ellipse cx="60" cy="40" rx="60" ry="38"/>
+            <rect x="20" y="60" width="18" height="40"/><rect x="80" y="60" width="18" height="40"/>
+            <circle cx="0" cy="30" r="30"/>
+            <path d="M-20 40 q-16 30 -4 56" stroke="#7d7a76" stroke-width="14" fill="none" stroke-linecap="round"/>
+            <ellipse cx="14" cy="28" rx="18" ry="26" fill="#6b6864"/>
+            <path d="M-14 50 q-10 6 -14 0" stroke="#f3eee2" stroke-width="5" fill="none"/>
+          </g>
+          <!-- giraffe -->
+          <g transform="translate(400,90)">
+            <rect x="28" y="160" width="9" height="70" fill="#c98b3b"/><rect x="72" y="160" width="9" height="70" fill="#c98b3b"/>
+            <ellipse cx="55" cy="150" rx="45" ry="26" fill="#e0a548"/>
+            <path d="M80 140 l20 -120 l18 4 l-16 125z" fill="#e0a548"/>
+            <ellipse cx="114" cy="16" rx="22" ry="11" fill="#e0a548"/>
+            <line x1="104" y1="4" x2="102" y2="-10" stroke="#8a5a20" stroke-width="4"/><line x1="112" y1="4" x2="112" y2="-10" stroke="#8a5a20" stroke-width="4"/>
+            <g fill="#9a5d1e"><circle cx="40" cy="145" r="7"/><circle cx="60" cy="158" r="6"/><circle cx="72" cy="140" r="6"/><circle cx="96" cy="90" r="5"/><circle cx="100" cy="60" r="5"/><circle cx="92" cy="120" r="5"/></g>
+          </g>
+          <!-- grass -->
+          <path d="M0 360 q200 -30 400 -10 t400 0 v150 h-800z" fill="#d9a441"/>
+          <g stroke="#a87424" stroke-width="3"><path d="M40 380 l6 -20 M50 380 l0 -24 M60 380 l-6 -20"/><path d="M700 370 l6 -20 M710 370 l0 -24 M720 370 l-6 -20"/><path d="M600 440 l6 -20 M610 440 l0 -24"/></g>
+          <!-- jeep -->
+          <g class="glide">
+          <g transform="translate(140,320)">
+            <rect x="0" y="50" width="250" height="60" rx="10" fill="#7f8a3b"/>
+            <rect x="170" y="30" width="80" height="30" rx="6" fill="#7f8a3b"/>
+            <path d="M40 50 v-50 h120 v50" stroke="#3a3a2a" stroke-width="7" fill="none"/>
+            <line x1="100" y1="0" x2="100" y2="50" stroke="#3a3a2a" stroke-width="5"/>
+            <rect x="166" y="0" width="6" height="40" fill="#3a3a2a" transform="rotate(12 166 40)"/>
+            <rect x="0" y="72" width="250" height="8" fill="#6a7330"/>
+            <circle cx="-8" cy="72" r="22" fill="#2a2a2a"/><circle cx="-8" cy="72" r="9" fill="#777"/>
+            <rect x="238" y="60" width="16" height="12" rx="3" fill="#fff3b0"/>
+            <!-- passengers -->
+            <circle cx="70" cy="20" r="12" fill="#a86f4c"/><rect x="58" y="32" width="24" height="20" rx="4" fill="#efe1c0"/>
+            <rect x="74" y="14" width="16" height="9" rx="3" fill="#222"/>
+            <circle cx="130" cy="22" r="12" fill="#f1c9a0"/><path d="M114 16 h32 l-4 -10 h-24z" fill="#c9a86a"/><rect x="118" y="34" width="24" height="18" rx="4" fill="#d6643d"/>
+            <g class="spin"><circle cx="55" cy="112" r="26" fill="#222"/><circle cx="55" cy="112" r="10" fill="#999"/><rect x="53" y="88" width="4" height="48" fill="#555"/></g>
+            <g class="spin"><circle cx="200" cy="112" r="26" fill="#222"/><circle cx="200" cy="112" r="10" fill="#999"/><rect x="198" y="88" width="4" height="48" fill="#555"/></g>
+          </g>
+          </g>
+          <ellipse cx="100" cy="470" rx="60" ry="10" fill="#c7932f" opacity=".7"/>
+        </svg>
+        <div class="info">
+          <span class="tag" style="background:#7f8a3b">荒野探險</span>
+          <h2>Safari 越野車</h2>
+          <div class="lead">在非洲草原，近距離看野生動物</div>
+          <p>敞篷車頂、加高底盤、四輪驅動，任何泥濘和碎石路都不怕。夕陽下的金黃草原上，長頸鹿在金合歡樹旁吃葉子，大象家族緩緩走過。拿起望遠鏡，說不定還能看到獅子在草叢裡打盹。</p>
+          <div class="specs">
+            <div>驅動<b>四輪驅動</b></div>
+            <div>乘客<b>4–6 人</b></div>
+            <div>適合<b>草原荒野</b></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Tesla -->
+      <section class="slide" data-bg="#e6e9f2" aria-label="Tesla 特斯拉">
+        <svg class="scene" viewBox="0 0 800 500" role="img" aria-label="電動車在夜晚的大城市高樓之間行駛">
+          <defs>
+            <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1d3a"/><stop offset="1" stop-color="#3a3f7a"/></linearGradient>
+            <pattern id="win" width="18" height="22" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="8" height="10" fill="#ffd98a"/></pattern>
+            <pattern id="win2" width="14" height="16" patternUnits="userSpaceOnUse"><rect x="3" y="4" width="7" height="7" fill="#9fd8ff"/></pattern>
+            <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffbe0" stop-opacity=".7"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></linearGradient>
+            <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9ced8"/></linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#sky4)"/>
+          <g fill="#fff"><circle class="twinkle" cx="80" cy="40" r="2"/><circle class="twinkle" style="animation-delay:-.8s" cx="300" cy="30" r="1.5"/><circle class="twinkle" style="animation-delay:-1.6s" cx="520" cy="60" r="2"/><circle class="twinkle" cx="720" cy="30" r="1.5"/><circle class="twinkle" style="animation-delay:-1.2s" cx="640" cy="90" r="1.5"/></g>
+          <circle cx="690" cy="70" r="26" fill="#f4f1d8"/><circle cx="702" cy="62" r="24" fill="#16244a"/>
+          <!-- skyline back -->
+          <g fill="#25305f">
+            <rect x="0" y="170" width="70" height="200"/><rect x="80" y="120" width="60" height="250"/><rect x="250" y="150" width="70" height="220"/>
+            <rect x="470" y="130" width="70" height="240"/><rect x="640" y="160" width="80" height="210"/><rect x="730" y="110" width="70" height="260"/>
+          </g>
+          <!-- skyline front -->
+          <rect x="150" y="70" width="90" height="300" fill="#1a2247"/><rect x="150" y="70" width="90" height="300" fill="url(#win)" opacity=".75"/>
+          <polygon points="330,370 330,60 375,20 420,60 420,370" fill="#1f2a55"/><rect x="335" y="65" width="80" height="305" fill="url(#win2)" opacity=".7"/>
+          <line x1="375" y1="20" x2="375" y2="-10" stroke="#9aa6d6" stroke-width="3"/><circle cx="375" cy="-6" r="3" fill="#ff5252" class="twinkle"/>
+          <rect x="430" y="100" width="60" height="270" fill="#1a2247"/><rect x="430" y="100" width="60" height="270" fill="url(#win)" opacity=".6"/>
+          <rect x="550" y="40" width="80" height="330" fill="#141c3d"/><rect x="550" y="40" width="80" height="330" fill="url(#win2)" opacity=".55"/>
+          <rect x="20" y="210" width="60" height="160" fill="#1a2247"/><rect x="20" y="210" width="60" height="160" fill="url(#win)" opacity=".5"/>
+          <!-- road -->
+          <rect y="370" width="800" height="130" fill="#1b1d2a"/>
+          <rect y="368" width="800" height="5" fill="#3a3e58"/>
+          <g fill="#e8e8f0" opacity=".6"><rect x="30" y="440" width="70" height="5"/><rect x="190" y="440" width="70" height="5"/><rect x="350" y="440" width="70" height="5"/><rect x="510" y="440" width="70" height="5"/><rect x="670" y="440" width="70" height="5"/></g>
+          <!-- reflections -->
+          <g opacity=".25"><rect x="160" y="375" width="70" height="40" fill="#ffd98a"/><rect x="340" y="375" width="70" height="50" fill="#9fd8ff"/><rect x="560" y="375" width="60" height="40" fill="#9fd8ff"/></g>
+          <!-- EV sedan -->
+          <g class="glide">
+          <g transform="translate(180,340)">
+            <polygon points="400,70 640,40 640,110 400,90" fill="url(#beam)"/>
+            <path d="M0 80 q0 -22 30 -28 l80 -14 q40 -34 110 -36 q80 0 130 40 l40 8 q30 6 30 30 v10 h-420z" fill="url(#body)"/>
+            <path d="M120 38 q40 -30 100 -30 q66 0 110 34z" fill="#1c2233"/>
+            <line x1="220" y1="10" x2="222" y2="42" stroke="#e6e9f0" stroke-width="4"/>
+            <rect x="376" y="62" width="40" height="6" rx="3" fill="#bfe9ff"/>
+            <rect x="0" y="62" width="20" height="6" rx="3" fill="#ff4d5e"/>
+            <line x1="60" y1="70" x2="370" y2="70" stroke="#aab0bf" stroke-width="2"/>
+            <g class="spin fast"><circle cx="85" cy="100" r="28" fill="#111"/><circle cx="85" cy="100" r="15" fill="#6b7280"/><path d="M85 85 v30 M70 100 h30" stroke="#333" stroke-width="4"/></g>
+            <g class="spin fast"><circle cx="330" cy="100" r="28" fill="#111"/><circle cx="330" cy="100" r="15" fill="#6b7280"/><path d="M330 85 v30 M315 100 h30" stroke="#333" stroke-width="4"/></g>
+            <path d="M-40 60 h-30 M-30 80 h-50 M-40 100 h-24" stroke="#9fd8ff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+          </g>
+          </g>
+        </svg>
+        <div class="info">
+          <span class="tag" style="background:#3a4ea8">未來都會</span>
+          <h2>Tesla 特斯拉</h2>
+          <div class="lead">在大城市，欣賞高樓大廈與夜景</div>
+          <p>安靜無聲的純電動車，滑過燈火通明的城市大道。全景玻璃車頂讓你抬頭就能看到摩天大樓的燈光，輔助駕駛幫你分擔塞車的疲勞，大螢幕上播著喜歡的音樂。零排放、高科技，是現代都市生活的代表。</p>
+          <div class="specs">
+            <div>動力<b>純電動</b></div>
+            <div>乘客<b>5 人</b></div>
+            <div>適合<b>城市夜遊</b></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+  <button class="nav next" aria-label="下一台">›</button>
+
+  <nav class="dots" id="dots" aria-label="選擇車款"></nav>
+  <div class="counter" id="counter"></div>
+</main>
+
+<script>
+  const track = document.getElementById('track');
+  const slides = [...track.children];
+  const dotsBox = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  let index = 0;
+
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'dot';
+    b.textContent = s.getAttribute('aria-label');
+    b.onclick = () => go(i);
+    dotsBox.appendChild(b);
+  });
+
+  function go(i){
+    index = (i + slides.length) % slides.length;
+    track.style.transform = `translateX(-${index * 100}%)`;
+    [...dotsBox.children].forEach((d, j) => d.setAttribute('aria-current', j === index));
+    slides.forEach((s, j) => s.setAttribute('aria-hidden', j !== index));
+    document.body.style.background = slides[index].dataset.bg;
+    counter.textContent = `${index + 1} / ${slides.length}`;
+  }
+
+  document.querySelector('.prev').onclick = () => go(index - 1);
+  document.querySelector('.next').onclick = () => go(index + 1);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') go(index - 1);
+    if (e.key === 'ArrowRight') go(index + 1);
+  });
+
+  let startX = null;
+  track.addEventListener('touchstart', e => startX = e.touches[0].clientX, {passive:true});
+  track.addEventListener('touchend', e => {
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1));
+    startX = null;
+  });
+
+  go(0);
+</script>
+</body>
+</html>
