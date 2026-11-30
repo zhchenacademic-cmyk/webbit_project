@@ -9,7 +9,7 @@
  *   GET   網址?car=1~4             （可直接在瀏覽器測試）
  */
 
-const SHEET_NAME = '選車記錄';
+const SHEET_NAME = '選車紀錄';
 const HEADERS = ['日期時間', '車款編號'];
 const VALID_CARS = [1, 2, 3, 4];
 
