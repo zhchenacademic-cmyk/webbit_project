@@ -51,6 +51,12 @@
   .nav:hover{background:var(--accent); color:#fff; transform:translateY(-50%) scale(1.08)}
   .nav:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
   .prev{left:14px} .next{right:14px}
+  .music{position:absolute; top:10px; left:14px; z-index:4; border:none; cursor:pointer; font:inherit;
+    font-size:.8rem; font-weight:700; color:#fff; background:rgba(0,0,0,.45); padding:4px 12px; border-radius:999px;
+    transition:background .2s}
+  .music:hover{background:rgba(0,0,0,.65)}
+  .music[aria-pressed="true"]{background:var(--accent)}
+  .music:focus-visible{outline:3px solid #fff; outline-offset:2px}
   .counter{position:absolute; top:12px; right:14px; z-index:4; background:rgba(0,0,0,.45); color:#fff;
     font-size:.8rem; padding:3px 11px; border-radius:999px; pointer-events:none}
 
@@ -169,6 +175,7 @@
 <main class="stage">
   <button class="nav prev" aria-label="上一台">‹</button>
   <div class="counter" id="counter"></div>
+  <button class="music" id="music" aria-pressed="false">♪ 背景音樂：關</button>
   <div class="viewport">
     <div class="track" id="track">
 
@@ -713,6 +720,7 @@
     slides.forEach((s, j) => { s.inert = j !== index; closePop(s); });
     document.body.style.background = slides[index].dataset.bg;
     counter.textContent = `${index + 1} / ${slides.length}`;
+    if (typeof Music !== 'undefined') Music.change(index);
   }
   document.querySelector('.prev').onclick = () => go(index - 1);
   document.querySelector('.next').onclick = () => go(index + 1);
@@ -752,6 +760,145 @@
   }
   lanes.forEach(drawLane);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(frame);
+
+  /* ===== 背景音樂：用 Web Audio 即時合成，每個情境一首，不需要音樂檔 ===== */
+  const Music = (() => {
+    let ctx, master, bus, noiseBuf, theme, step = 0, next = 0, timer = null, on = false;
+    const _ = null, N = m => 440 * Math.pow(2, (m - 69) / 12);
+
+    function env(g, t, a, peak, d){
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + a);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+    }
+    function tone(type, f, t, a, d, vol, out, {filter, detune = 0, vib = 0} = {}){
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = detune;
+      let node = o;
+      if (filter){ const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = filter; o.connect(fl); node = fl; }
+      if (vib){ const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 5; lg.gain.value = vib; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + a + d + .05); }
+      node.connect(g).connect(out); env(g, t, a, vol, d);
+      o.start(t); o.stop(t + a + d + .05);
+    }
+    function noise(t, d, vol, out, type = 'highpass', freq = 7000, q = 1){
+      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q;
+      src.connect(f).connect(g).connect(out); env(g, t, .002, vol, d);
+      src.start(t); src.stop(t + d + .05);
+    }
+    function drum(t, f0, f1, d, vol, out){
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+      o.connect(g).connect(out); env(g, t, .003, vol, d);
+      o.start(t); o.stop(t + d + .05);
+    }
+    function chirp(t, out){
+      const o = ctx.createOscillator(), g = ctx.createGain(), f = 2600 + Math.random() * 1400;
+      o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.4, t + .06); o.frequency.exponentialRampToValueAtTime(f * .9, t + .12);
+      o.connect(g).connect(out); env(g, t, .01, .04, .12);
+      o.start(t); o.stop(t + .2);
+    }
+
+    const FLUTE = [72,_,74,76, 79,_,76,_, 74,_,72,74, 76,_,_,_, 79,_,81,79, 76,_,74,_, 72,_,74,76, 72,_,_,_];
+    const BASS2 = [45,_,45,57,_,45,_,48, 45,_,45,57,_,43,_,43, 41,_,41,53,_,41,_,43, 45,_,45,57,_,47,_,48];
+    const MARIMBA = [65,_,69,72,_,69,74,_, 72,_,69,_,67,_,65,_, 65,_,69,72,_,74,77,_, 74,_,72,69,_,67,_,_];
+    const DJEMBE = [0,3,6,10,16,19,22,26];
+    const CHORDS = [[57,60,64],[53,57,60],[48,55,64],[55,59,62]];
+
+    const themes = [
+      { // 牛車：田園長笛 + 低音 + 鳥鳴
+        bpm: 80, div: 2, len: 32,
+        play(s, t, o, dt){
+          const m = FLUTE[s]; if (m) tone('triangle', N(m), t, .04, dt * 1.8, .16, o, {vib: 3});
+          if (s % 8 === 0){ const b = [48,43,45,43][s / 8]; tone('triangle', N(b), t, .3, dt * 7, .12, o); tone('sine', N(b + 12), t, .4, dt * 7, .05, o); }
+          if (Math.random() < .06) chirp(t + Math.random() * dt, o);
+        }
+      },
+      { // 摩托車：輕快的城市節奏
+        bpm: 118, div: 4, len: 32,
+        play(s, t, o, dt){
+          if (s % 8 === 0 || s === 22) drum(t, 140, 45, .25, .5, o);
+          if (s % 8 === 4) noise(t, .14, .22, o, 'bandpass', 1800, .8);
+          if (s % 2 === 0) noise(t, .04, s % 4 === 2 ? .09 : .05, o);
+          const b = BASS2[s]; if (b) tone('square', N(b), t, .005, dt * 1.6, .09, o, {filter: 700});
+          if (s % 8 === 6) [57,60,64].forEach(m => tone('sawtooth', N(m), t, .005, dt * 1.2, .035, o, {filter: 2200}));
+        }
+      },
+      { // Safari：木琴旋律 + 手鼓 + 沙鈴
+        bpm: 100, div: 4, len: 32,
+        play(s, t, o, dt){
+          const m = MARIMBA[s]; if (m){ tone('sine', N(m), t, .003, .35, .16, o); tone('triangle', N(m + 12), t, .002, .12, .05, o); }
+          if (DJEMBE.includes(s)) drum(t, 200, 90, .18, .35, o);
+          if (s === 8 || s === 24) noise(t, .06, .18, o, 'bandpass', 3000, 1.2);
+          noise(t, .03, s % 4 === 2 ? .05 : .025, o, 'highpass', 8000);
+          if (s === 0 || s === 16) tone('triangle', N(s ? 48 : 41), t, .02, dt * 14, .12, o);
+        }
+      },
+      { // Tesla：夜晚城市的電子氛圍
+        bpm: 92, div: 4, len: 64,
+        play(s, t, o, dt){
+          const ch = CHORDS[Math.floor(s / 16)];
+          if (s % 16 === 0) ch.forEach(m => { tone('sawtooth', N(m), t, .6, dt * 15, .025, o, {filter: 900, detune: -7}); tone('sawtooth', N(m), t, .6, dt * 15, .025, o, {filter: 900, detune: 7}); });
+          const arp = [ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[0] + 24][s % 4];
+          tone('square', N(arp), t, .003, dt * .9, .03, o, {filter: 2500});
+          if (s % 4 === 0){ drum(t, 110, 40, .3, .35, o); tone('sine', N(ch[0] - 12), t, .01, dt * 3, .12, o); }
+          if (s % 4 === 2) noise(t, .05, .05, o);
+        }
+      }
+    ];
+
+    function setup(){
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = ctx.createDynamicsCompressor();
+      master = ctx.createGain(); master.gain.value = .7;
+      master.connect(comp).connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    let lastTick = 0;
+    function tick(){
+      // 計時器被瀏覽器放慢時（背景分頁、省電模式），自動多排一點音符，避免斷斷續續
+      const now = performance.now(), gap = lastTick ? (now - lastTick) / 1000 : 0;
+      lastTick = now;
+      const ahead = Math.min(1.5, Math.max(.15, gap * 1.5));
+      const dt = 60 / theme.bpm / theme.div;
+      if (next < ctx.currentTime) next = ctx.currentTime + .05;
+      while (next < ctx.currentTime + ahead){ theme.play(step, next, bus, dt); next += dt; step = (step + 1) % theme.len; }
+    }
+    function use(i){
+      if (bus){ const old = bus; old.gain.setTargetAtTime(0, ctx.currentTime, .25); setTimeout(() => old.disconnect(), 1500); }
+      bus = ctx.createGain();
+      bus.gain.setValueAtTime(0, ctx.currentTime);
+      bus.gain.setTargetAtTime(1, ctx.currentTime + .05, .4);
+      bus.connect(master);
+      theme = themes[i]; step = 0; next = ctx.currentTime + .1;
+    }
+    return {
+      get on(){ return on; },
+      start(i){
+        if (!ctx) setup();
+        on = true; ctx.resume(); use(i);
+        if (!timer) timer = setInterval(tick, 25);
+      },
+      stop(){
+        on = false; clearInterval(timer); timer = null; lastTick = 0;
+        if (bus) bus.gain.setTargetAtTime(0, ctx.currentTime, .15);
+        setTimeout(() => { if (!on) ctx.suspend(); }, 700);
+      },
+      change(i){ if (on) use(i); },
+      pause(){ if (on) ctx.suspend(); },
+      resume(){ if (on) ctx.resume(); }
+    };
+  })();
+
+  const musicBtn = document.getElementById('music');
+  musicBtn.addEventListener('click', () => {
+    Music.on ? Music.stop() : Music.start(index);
+    musicBtn.setAttribute('aria-pressed', Music.on);
+    musicBtn.textContent = Music.on ? '♪ 背景音樂：開' : '♪ 背景音樂：關';
+  });
+  document.addEventListener('visibilitychange', () => document.hidden ? Music.pause() : Music.resume());
+
   go(0);
 </script>
 </body>
