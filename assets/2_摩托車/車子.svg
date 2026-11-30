@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="353 314 94 140" width="94" height="140"><defs>
+            <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9e7a"/><stop offset="1" stop-color="#ffe2c4"/></linearGradient>
+            <pattern id="win2" width="16" height="20" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="8" height="9" fill="#ffe7a8"/></pattern>
+            <pattern id="awning" width="16" height="14" patternUnits="userSpaceOnUse"><rect width="8" height="14" fill="#e94b4b"/><rect x="8" width="8" height="14" fill="#fff"/></pattern>
+            <g id="rcar">
+              <rect x="-50" y="-54" width="100" height="40" rx="10"/>
+              <path d="M-36 -52 q4 -22 20 -22 h32 q16 0 20 22z"/>
+              <path d="M-30 -54 q4 -15 16 -15 h28 q12 0 16 15z" fill="#2a3140"/>
+              <rect x="-46" y="-44" width="14" height="8" rx="2" fill="#ff3b30"/><rect x="32" y="-44" width="14" height="8" rx="2" fill="#ff3b30"/>
+              <rect x="-18" y="-32" width="36" height="10" rx="2" fill="#f4f4f4"/>
+              <rect x="-46" y="-16" width="18" height="16" rx="3" fill="#1d1d1d"/><rect x="28" y="-16" width="18" height="16" rx="3" fill="#1d1d1d"/>
+            </g>
+          </defs><g><g class="weave">
+            <rect class="roll" x="396" y="322" width="8" height="16" rx="3" fill="#222" stroke="#555" stroke-width="2" stroke-dasharray="4 4"/>
+            <line x1="366" y1="344" x2="434" y2="344" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+            <line x1="372" y1="344" x2="366" y2="332" stroke="#333" stroke-width="2"/><circle cx="365" cy="330" r="4" fill="#ccc"/>
+            <line x1="428" y1="344" x2="434" y2="332" stroke="#333" stroke-width="2"/><circle cx="435" cy="330" r="4" fill="#ccc"/>
+            <rect class="roll" x="395" y="430" width="10" height="16" rx="3" fill="#222" stroke="#555" stroke-width="2" stroke-dasharray="4 4"/>
+            <path d="M384 434 q-6 -46 4 -76 h24 q10 30 4 76z" fill="#2bb3a3"/>
+            <path d="M375 386 q-4 -22 10 -34 h30 q14 12 10 34 q-25 8 -50 0z" fill="#384b8f"/>
+            <path d="M379 362 l-8 -16 M421 362 l8 -16" stroke="#384b8f" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="400" cy="354" r="15" fill="#ffcc33"/><path d="M400 339 v30" stroke="#e0a800" stroke-width="4"/>
+            <rect x="389" y="418" width="22" height="6" rx="2" fill="#ff3b30"/>
+            <rect x="393" y="426" width="14" height="8" fill="#fff"/>
+          </g></g></svg>

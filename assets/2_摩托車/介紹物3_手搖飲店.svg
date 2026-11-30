@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="564 118 116 202" width="116" height="202"><defs>
+            <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9e7a"/><stop offset="1" stop-color="#ffe2c4"/></linearGradient>
+            <pattern id="win2" width="16" height="20" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="8" height="9" fill="#ffe7a8"/></pattern>
+            <pattern id="awning" width="16" height="14" patternUnits="userSpaceOnUse"><rect width="8" height="14" fill="#e94b4b"/><rect x="8" width="8" height="14" fill="#fff"/></pattern>
+            <g id="rcar">
+              <rect x="-50" y="-54" width="100" height="40" rx="10"/>
+              <path d="M-36 -52 q4 -22 20 -22 h32 q16 0 20 22z"/>
+              <path d="M-30 -54 q4 -15 16 -15 h28 q12 0 16 15z" fill="#2a3140"/>
+              <rect x="-46" y="-44" width="14" height="8" rx="2" fill="#ff3b30"/><rect x="32" y="-44" width="14" height="8" rx="2" fill="#ff3b30"/>
+              <rect x="-18" y="-32" width="36" height="10" rx="2" fill="#f4f4f4"/>
+              <rect x="-46" y="-16" width="18" height="16" rx="3" fill="#1d1d1d"/><rect x="28" y="-16" width="18" height="16" rx="3" fill="#1d1d1d"/>
+            </g>
+          </defs><g><g class="poi" data-name="手搖飲店" data-lx="622" data-ly="140" data-desc="台灣街頭隨處可見，騎車經過就能停下來買一杯珍珠奶茶。">
+            <rect x="575" y="262" width="95" height="50" fill="#ffe9c7"/>
+            <rect x="575" y="248" width="95" height="14" fill="url(#awning)"/>
+            <rect x="585" y="282" width="75" height="30" fill="#c98a4b"/>
+            <g transform="translate(622,240)"><g class="bounce">
+              <line x1="4" y1="-62" x2="-2" y2="-36" stroke="#e94b4b" stroke-width="4"/>
+              <ellipse cx="0" cy="-38" rx="18" ry="5" fill="#fff"/>
+              <path d="M-17 -38 h34 l-5 38 h-24z" fill="#d9a066"/>
+              <g fill="#3a2414"><circle cx="-7" cy="-7" r="3.5"/><circle cx="2" cy="-5" r="3.5"/><circle cx="8" cy="-10" r="3.5"/><circle cx="-3" cy="-13" r="3.5"/></g>
+            </g></g>
+          <g transform="translate(622,140)"><rect x="-50" y="-14" width="100" height="28" rx="14" fill="rgba(255,255,255,.94)" stroke="#1f2328" stroke-width="1.5"/><circle cx="-36" cy="0" r="10" fill="#c8553d"/><text x="-36" y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="&quot;Microsoft JhengHei&quot;,&quot;PingFang TC&quot;,&quot;Noto Sans TC&quot;,sans-serif">3</text><text x="-20" y="5.5" font-size="15" font-weight="700" fill="#1f2328" font-family="&quot;Microsoft JhengHei&quot;,&quot;PingFang TC&quot;,&quot;Noto Sans TC&quot;,sans-serif">手搖飲店</text></g></g></g></svg>

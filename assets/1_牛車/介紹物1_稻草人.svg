@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="164 142 101 122" width="101" height="122"><defs>
+            <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8f2"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient>
+          </defs><g><g class="poi" data-name="稻草人" data-lx="215" data-ly="164" data-desc="農夫用稻草和舊衣服紮成人形，站在田中央嚇走來偷吃稻穀的鳥。">
+            <g transform="translate(215,192)">
+              <line x1="0" y1="0" x2="0" y2="64" stroke="#7a5230" stroke-width="4"/>
+              <g class="wobble">
+                <line x1="-30" y1="18" x2="30" y2="18" stroke="#7a5230" stroke-width="4"/>
+                <path d="M-30 18 l-8 6 M-30 18 l-9 -3 M30 18 l8 6 M30 18 l9 -3" stroke="#e3c35a" stroke-width="3"/>
+                <path d="M-14 14 h28 l4 28 h-36z" fill="#d6643d"/>
+                <rect x="-4" y="20" width="8" height="8" fill="#3f6fb5"/>
+              </g>
+              <circle cx="0" cy="5" r="10" fill="#f0d79a"/>
+              <circle cx="-3" cy="4" r="1.5" fill="#333"/><circle cx="3" cy="4" r="1.5" fill="#333"/>
+              <polygon points="-18,-1 0,-16 18,-1" fill="#c99a45"/>
+            </g>
+          <g transform="translate(215,164)"><rect x="-42.5" y="-14" width="85" height="28" rx="14" fill="rgba(255,255,255,.94)" stroke="#1f2328" stroke-width="1.5"/><circle cx="-28.5" cy="0" r="10" fill="#c8553d"/><text x="-28.5" y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="&quot;Microsoft JhengHei&quot;,&quot;PingFang TC&quot;,&quot;Noto Sans TC&quot;,sans-serif">1</text><text x="-12.5" y="5.5" font-size="15" font-weight="700" fill="#1f2328" font-family="&quot;Microsoft JhengHei&quot;,&quot;PingFang TC&quot;,&quot;Noto Sans TC&quot;,sans-serif">稻草人</text></g></g></g></svg>

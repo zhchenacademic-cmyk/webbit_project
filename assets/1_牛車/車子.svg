@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="328 262 144 184" width="144" height="184"><defs>
+            <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8f2"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient>
+          </defs><g><g class="bob">
+            <rect x="383" y="340" width="7" height="14" rx="2" fill="#3f2816"/><rect x="410" y="340" width="7" height="14" rx="2" fill="#3f2816"/>
+            <path d="M388 286 q-16 -4 -20 -16" stroke="#efe6d4" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M412 286 q16 -4 20 -16" stroke="#efe6d4" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="400" cy="288" rx="13" ry="11" fill="#6b4529"/>
+            <ellipse cx="400" cy="314" rx="27" ry="32" fill="#7a5032"/>
+            <path d="M400 292 v40" stroke="#5f3d24" stroke-width="3" opacity=".6"/>
+            <ellipse cx="400" cy="336" rx="30" ry="16" fill="#85583b"/>
+            <g class="tail" style="transform-origin:50% 0%"><path d="M400 350 q-3 12 2 22" stroke="#5b3b22" stroke-width="3" fill="none"/><ellipse cx="402" cy="374" rx="3" ry="5" fill="#3a2414"/></g>
+            <line x1="370" y1="300" x2="430" y2="300" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round"/>
+            <line x1="372" y1="300" x2="364" y2="374" stroke="#8b5a2b" stroke-width="5"/>
+            <line x1="428" y1="300" x2="436" y2="374" stroke="#8b5a2b" stroke-width="5"/>
+            <ellipse class="roll" style="animation-duration:1.4s" cx="343" cy="408" rx="7" ry="28" fill="#5b3b22" stroke="#3a2414" stroke-width="3" stroke-dasharray="6 6"/>
+            <ellipse class="roll" style="animation-duration:1.4s" cx="457" cy="408" rx="7" ry="28" fill="#5b3b22" stroke="#3a2414" stroke-width="3" stroke-dasharray="6 6"/>
+            <polygon points="360,370 440,370 452,418 348,418" fill="#a8743f"/>
+            <polygon points="360,370 352,370 340,418 348,418" fill="#8b5a2b"/><polygon points="440,370 448,370 460,418 452,418" fill="#8b5a2b"/>
+            <rect x="340" y="418" width="120" height="20" rx="3" fill="#7d5229"/>
+            <line x1="340" y1="428" x2="460" y2="428" stroke="#6a441f" stroke-width="2"/>
+            <ellipse cx="408" cy="402" rx="34" ry="14" fill="#e9c75a"/><ellipse cx="420" cy="396" rx="18" ry="8" fill="#f2d675"/>
+            <ellipse cx="390" cy="384" rx="15" ry="11" fill="#3f6fb5"/>
+            <circle cx="390" cy="372" r="16" fill="#d9b46a"/><circle cx="390" cy="372" r="7" fill="#c49a4f"/>
+          </g></g></svg>
