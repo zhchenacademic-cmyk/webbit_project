@@ -17,10 +17,9 @@
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:12px; padding:12px 16px; transition:background .6s;
   }
-  h1{font-size:clamp(1.2rem,2.4vw,1.7rem); letter-spacing:.08em}
 
   .stage{position:relative; container-type:inline-size;
-    width:min(1100px, calc(100vw - 32px), calc((100dvh - 200px) * 16 / 9))}
+    width:min(1100px, calc(100vw - 32px), calc((100dvh - 150px) * 16 / 9))}
   .viewport{overflow:hidden; overflow:clip; border-radius:18px; background:var(--card);
     box-shadow:0 20px 50px -20px rgba(0,0,0,.25)}
   .track{display:flex; transition:transform .6s cubic-bezier(.65,.05,.25,1)}
@@ -28,8 +27,21 @@
   .scene-wrap{position:relative}
   .scene{aspect-ratio:16/9; width:100%; display:block}
 
-  .info{display:grid; grid-template-columns:auto 1fr auto auto; align-items:center;
-    gap:22px; padding:14px 22px}
+  .info{display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+    gap:22px; padding:12px 22px}
+  .right{display:flex; align-items:center; gap:22px; justify-self:end}
+  .about{font:inherit; color:inherit; background:none; border:none; padding:0; cursor:pointer;
+    display:inline-flex; align-items:center; gap:7px; white-space:nowrap}
+  .about .i{width:19px; height:19px; border-radius:50%; background:var(--accent); color:#fff;
+    font:italic 700 .78rem Georgia,serif; display:grid; place-items:center; transition:transform .15s}
+  .about:hover .i,.about[aria-expanded="true"] .i{transform:scale(1.15)}
+  .about:hover{color:var(--accent)}
+  .about:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:6px}
+  .drive{display:flex; align-items:center; gap:10px; justify-self:center}
+  .ctrl-svg{height:88px; width:auto; aspect-ratio:172/80; display:block; overflow:visible}
+  .drive-txt b{display:block; font-size:.92rem}
+  .drive-txt span{font-size:.75rem; color:var(--muted); white-space:nowrap}
+  .steer{cursor:pointer}
   .tag{display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.1em;
     padding:3px 9px; border-radius:999px; color:#fff}
   .title h2{font-size:1.5rem; line-height:1.25; margin-top:4px; white-space:nowrap}
@@ -79,8 +91,9 @@
   @media (max-width:760px){
     body{height:auto; min-height:100dvh; overflow:auto; justify-content:flex-start}
     .stage{width:100%}
-    .info{grid-template-columns:1fr auto; gap:12px; padding:14px}
-    .info p{grid-column:1/-1}
+    .info{grid-template-columns:1fr; gap:12px; padding:14px}
+    .right{justify-self:stretch; justify-content:space-between; gap:12px}
+    .drive-txt span{white-space:normal}
     .title h2,.title .lead{white-space:normal}
     .specs{border:none; padding:0}
     .nav{width:38px; height:38px; font-size:1.2rem}
@@ -101,6 +114,19 @@
   .poi.active .lbl .nm{fill:#fff}
   .poi.active .lbl circle{fill:#fff}
   .poi.active .lbl .no{fill:var(--accent)}
+
+  /* 控制器：拖曳或按住左右兩側，車子就往那邊移動 */
+  .ctrl{cursor:grab; touch-action:none; outline:none}
+  .ctrl.grab{cursor:grabbing}
+  .ctrl .pad{fill:#f6f3ee; stroke:#1f2328; stroke-width:1.5}
+  .ctrl:hover .pad{stroke:var(--accent); stroke-width:2.5}
+  .ctrl:focus-visible .pad{stroke:var(--accent); stroke-width:3.5}
+  .ctrl .ar circle{fill:#fff; stroke:#1f2328; stroke-width:1.5; transition:fill .15s, stroke .15s}
+  .ctrl .ar path{fill:#1f2328; transition:fill .15s}
+  .ctrl .ar:hover circle{stroke:var(--accent); stroke-width:2.5}
+  .ctrl .ar:hover path{fill:var(--accent)}
+  .ctrl .ar.on circle{fill:var(--accent); stroke:var(--accent)}
+  .ctrl .ar.on path{fill:#fff}
 
   /* animations: every animated element has no transform attribute of its own */
   .spin,.sway,.wobble,.peck,.flap,.neck,.ear,.trunk,.tail,.breathe,.bounce,.rotor,.pulse,.idle{transform-box:fill-box}
@@ -168,10 +194,6 @@
 </style>
 </head>
 <body>
-<header>
-  <h1>選一台車，去一個地方</h1>
-</header>
-
 <main class="stage">
   <button class="nav prev" aria-label="上一台">‹</button>
   <div class="counter" id="counter"></div>
@@ -252,6 +274,7 @@
           </g>
 
           <!-- 牛車（後上方視角） -->
+          <g class="steer" data-speed="60" data-limit="150" data-tilt="3" data-cx="400" data-cy="430">
           <g class="bob">
             <rect x="383" y="340" width="7" height="14" rx="2" fill="#3f2816"/><rect x="410" y="340" width="7" height="14" rx="2" fill="#3f2816"/>
             <path d="M388 286 q-16 -4 -20 -16" stroke="#efe6d4" stroke-width="5" fill="none" stroke-linecap="round"/>
@@ -274,6 +297,7 @@
             <ellipse cx="390" cy="384" rx="15" ry="11" fill="#3f6fb5"/>
             <circle cx="390" cy="372" r="16" fill="#d9b46a"/><circle cx="390" cy="372" r="7" fill="#c49a4f"/>
           </g>
+          </g>
 
           <!-- POI 稻米 (foreground) -->
           <g class="poi" data-name="稻米" data-lx="90" data-ly="330" data-desc="台灣人的主食。稻穀成熟時稻穗會垂下頭，代表快要收成了。">
@@ -285,10 +309,22 @@
           </g>
         </svg><div class="pop" hidden></div></div>
         <div class="info">
-          <div class="title"><span class="tag" style="background:#7a5032">慢活鄉村</span><h2>牛車</h2><div class="lead">在鄉間小路，慢慢看田野風光</div></div>
-          <p>老黃牛拉著木輪車，嘎吱嘎吱走在黃土小路上。時速只有幾公里，兩旁每一片稻浪、每一隻白鷺鷥都看得清清楚楚。</p>
-          <div class="specs"><div>速度<b>約 4 km/h</b></div><div>動力<b>1 頭牛</b></div><div>適合<b>田間小路</b></div></div>
-          <button class="choose">選擇這台</button>
+          <div class="title"><span class="tag" style="background:#7a5032">慢活鄉村</span><h2><button class="about" aria-expanded="false">牛車<span class="i" aria-hidden="true">i</span></button></h2><div class="lead">在鄉間小路，慢慢看田野風光</div></div>
+          <div class="drive">
+            <svg class="ctrl-svg" viewBox="-86 -40 172 80" aria-hidden="false">
+              <g class="ctrl" data-cap="趕牛鞭" data-max="35" data-py="22">
+                <g class="knob">
+          <path d="M0 -12 q12 -6 8 -14 q-4 -8 6 -10" stroke="#3a2414" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <rect x="-3.5" y="-14" width="7" height="38" rx="3" fill="#c8a060"/>
+          <path d="M-3.5 -2 h7 M-3.5 8 h7" stroke="#8b6a32" stroke-width="1.5"/>
+          <rect x="-4.5" y="12" width="9" height="13" rx="2" fill="#5b3b22"/>
+                </g>
+              </g>
+            </svg>
+            <div class="drive-txt"><b>趕牛鞭</b><span>左右拖曳，趕牛轉向</span></div>
+          </div>
+          <div class="right"><div class="specs"><div>速度<b>約 4 km/h</b></div><div>動力<b>1 頭牛</b></div><div>適合<b>田間小路</b></div></div><button class="choose">選擇這台</button></div>
+          <p class="desc" hidden>老黃牛拉著木輪車，嘎吱嘎吱走在黃土小路上。時速只有幾公里，兩旁每一片稻浪、每一隻白鷺鷥都看得清清楚楚。</p>
         </div>
       </section>
 
@@ -371,6 +407,7 @@
           <use href="#rcar" transform="translate(212,446) scale(1.05)" fill="#5aa469"/>
           <use href="#rcar" transform="translate(588,446) scale(1.05)" fill="#f0a23c"/>
           <!-- 摩托車（後上方視角） -->
+          <g class="steer" data-speed="200" data-limit="80" data-tilt="10" data-cx="400" data-cy="440">
           <g class="weave">
             <rect class="roll" x="396" y="322" width="8" height="16" rx="3" fill="#222" stroke="#555" stroke-width="2" stroke-dasharray="4 4"/>
             <line x1="366" y1="344" x2="434" y2="344" stroke="#333" stroke-width="5" stroke-linecap="round"/>
@@ -384,6 +421,7 @@
             <rect x="389" y="418" width="22" height="6" rx="2" fill="#ff3b30"/>
             <rect x="393" y="426" width="14" height="8" fill="#fff"/>
           </g>
+          </g>
 
           <!-- POI 鴿子 -->
           <g class="poi" data-name="鴿子" data-desc="常在騎樓和電線上群聚，被喇叭聲一嚇就整群飛上天。">
@@ -396,10 +434,28 @@
           </g>
         </svg><div class="pop" hidden></div></div>
         <div class="info">
-          <div class="title"><span class="tag" style="background:#2bb3a3">都市穿梭</span><h2>摩托車</h2><div class="lead">在塞車的車流中，東鑽西鑽</div></div>
-          <p>尖峰時間汽車排成長龍，只有你靈活地在車陣間找縫隙。停車方便、油錢省，是城市通勤的好夥伴。（記得戴安全帽！）</p>
-          <div class="specs"><div>速度<b>約 50 km/h</b></div><div>乘客<b>1–2 人</b></div><div>適合<b>市區通勤</b></div></div>
-          <button class="choose">選擇這台</button>
+          <div class="title"><span class="tag" style="background:#2bb3a3">都市穿梭</span><h2><button class="about" aria-expanded="false">摩托車<span class="i" aria-hidden="true">i</span></button></h2><div class="lead">在塞車的車流中，東鑽西鑽</div></div>
+          <div class="drive">
+            <svg class="ctrl-svg" viewBox="-86 -40 172 80" aria-hidden="false">
+              <g class="ctrl" data-cap="機車把手" data-max="30" data-py="0">
+                <g class="knob">
+          <rect x="-6" y="-4" width="12" height="22" rx="3" fill="#555"/>
+          <path d="M-18 -4 l-7 -16 M18 -4 l7 -16" stroke="#333" stroke-width="2.2"/>
+          <ellipse cx="-26" cy="-22" rx="7" ry="4.5" fill="#c9d3dc" stroke="#333" stroke-width="1.5"/>
+          <ellipse cx="26" cy="-22" rx="7" ry="4.5" fill="#c9d3dc" stroke="#333" stroke-width="1.5"/>
+          <rect x="-30" y="-4" width="60" height="8" rx="4" fill="#333"/>
+          <rect x="-34" y="-5.5" width="13" height="11" rx="4" fill="#111"/>
+          <rect x="21" y="-5.5" width="13" height="11" rx="4" fill="#111"/>
+          <path d="M-27 6 l9 7 M27 6 l-9 7" stroke="#999" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="0" cy="-2" r="8" fill="#2bb3a3" stroke="#222" stroke-width="1.5"/>
+          <path d="M0 -2 l-4 -4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+              </g>
+            </svg>
+            <div class="drive-txt"><b>機車把手</b><span>左右拖曳，轉動把手</span></div>
+          </div>
+          <div class="right"><div class="specs"><div>速度<b>約 50 km/h</b></div><div>乘客<b>1–2 人</b></div><div>適合<b>市區通勤</b></div></div><button class="choose">選擇這台</button></div>
+          <p class="desc" hidden>尖峰時間汽車排成長龍，只有你靈活地在車陣間找縫隙。停車方便、油錢省，是城市通勤的好夥伴。（記得戴安全帽！）</p>
         </div>
       </section>
 
@@ -464,6 +520,7 @@
           </g>
 
           <!-- 越野車（後上方視角） -->
+          <g class="steer" data-speed="150" data-limit="130" data-tilt="3" data-cx="400" data-cy="436">
           <g class="bob">
             <rect class="roll" x="338" y="322" width="9" height="20" rx="3" fill="#222" stroke="#444" stroke-width="2" stroke-dasharray="4 4"/>
             <rect class="roll" x="453" y="322" width="9" height="20" rx="3" fill="#222" stroke="#444" stroke-width="2" stroke-dasharray="4 4"/>
@@ -486,6 +543,7 @@
             <rect x="332" y="410" width="12" height="8" rx="2" fill="#ff3b30"/><rect x="456" y="410" width="12" height="8" rx="2" fill="#ff3b30"/>
             <circle cx="400" cy="416" r="17" fill="#222"/><circle cx="400" cy="416" r="7" fill="#777"/>
             <rect x="322" y="432" width="156" height="7" rx="2" fill="#3a3a2a"/>
+          </g>
           </g>
 
           <!-- POI 斑馬 -->
@@ -524,10 +582,22 @@
           </g>
         </svg><div class="pop" hidden></div></div>
         <div class="info">
-          <div class="title"><span class="tag" style="background:#7f8a3b">荒野探險</span><h2>Safari 越野車</h2><div class="lead">在非洲草原，近距離看野生動物</div></div>
-          <p>敞篷車頂、四輪驅動，泥濘碎石都不怕。紅土路一路開向夕陽，長頸鹿、大象、斑馬和獅子就在路旁。</p>
-          <div class="specs"><div>驅動<b>四輪驅動</b></div><div>乘客<b>4–6 人</b></div><div>適合<b>草原荒野</b></div></div>
-          <button class="choose">選擇這台</button>
+          <div class="title"><span class="tag" style="background:#7f8a3b">荒野探險</span><h2><button class="about" aria-expanded="false">Safari 越野車<span class="i" aria-hidden="true">i</span></button></h2><div class="lead">在非洲草原，近距離看野生動物</div></div>
+          <div class="drive">
+            <svg class="ctrl-svg" viewBox="-86 -40 172 80" aria-hidden="false">
+              <g class="ctrl" data-cap="越野車方向盤" data-max="120" data-py="0">
+                <g class="knob">
+          <circle r="27" fill="none" stroke="#2e2e22" stroke-width="7"/>
+          <path d="M-25 3 H25 M0 5 V25" stroke="#5a5a44" stroke-width="5"/>
+          <circle r="9" fill="#7f8a3b" stroke="#2e2e22" stroke-width="2"/>
+          <rect x="-3" y="-31" width="6" height="8" rx="1.5" fill="#e9c75a"/>
+                </g>
+              </g>
+            </svg>
+            <div class="drive-txt"><b>越野車方向盤</b><span>左右拖曳，轉動方向盤</span></div>
+          </div>
+          <div class="right"><div class="specs"><div>驅動<b>四輪驅動</b></div><div>乘客<b>4–6 人</b></div><div>適合<b>草原荒野</b></div></div><button class="choose">選擇這台</button></div>
+          <p class="desc" hidden>敞篷車頂、四輪驅動，泥濘碎石都不怕。紅土路一路開向夕陽，長頸鹿、大象、斑馬和獅子就在路旁。</p>
         </div>
       </section>
 
@@ -570,10 +640,10 @@
           <g class="lane" data-color="#e8e8f0" data-speed="1.5"></g>
 
           <!-- POI 霓虹看板 -->
-          <g class="poi" data-name="霓虹看板" data-lx="178" data-ly="132" data-desc="夜晚的街道靠招牌點亮，閃爍的霓虹燈就是城市的表情。">
+          <g class="poi" data-name="霓虹看板" data-lx="178" data-ly="132" data-desc="晨美越式洗髮，中壢區超高人氣的洗髮專門店，有中壢和平鎮兩家分店，服務專業親切，附近好停車。">
             <g class="flicker" filter="url(#glow)">
               <rect x="140" y="156" width="76" height="40" rx="8" fill="#1a0f2e" stroke="#ff4fd8" stroke-width="3"/>
-              <text x="178" y="184" font-size="22" font-weight="700" text-anchor="middle" fill="#ff9af3">廣 告</text>
+              <text x="178" y="184" font-size="22" font-weight="700" text-anchor="middle" fill="#ff9af3">晨 美</text>
             </g>
           </g>
 
@@ -587,6 +657,7 @@
           </g>
 
           <!-- Tesla（後上方視角） -->
+          <g class="steer" data-speed="180" data-limit="130" data-tilt="2" data-cx="400" data-cy="430">
           <polygon points="352,330 448,330 414,214 386,214" fill="url(#beamUp)"/>
           <rect class="roll" style="animation-duration:.2s" x="322" y="326" width="10" height="22" rx="4" fill="#111" stroke="#444" stroke-width="2" stroke-dasharray="4 4"/>
           <rect class="roll" style="animation-duration:.2s" x="468" y="326" width="10" height="22" rx="4" fill="#111" stroke="#444" stroke-width="2" stroke-dasharray="4 4"/>
@@ -598,6 +669,7 @@
           <path d="M350 398 q2 -30 12 -50 h14 q-10 20 -10 50z" fill="#3a4a6e" opacity=".7"/>
           <path d="M318 410 h164 v14 q0 8 -10 8 h-144 q-10 0 -10 -8z" fill="#e6e9f0"/>
           <rect x="324" y="412" width="152" height="5" rx="2.5" fill="#ff3b4e" filter="url(#glow)"/>
+          </g>
 
           <!-- POI 無人機 -->
           <g class="poi" data-name="無人機" data-desc="在大樓之間飛行拍攝夜景，也被用來送貨和檢查建築外牆。">
@@ -614,10 +686,22 @@
           </g>
         </svg><div class="pop" hidden></div></div>
         <div class="info">
-          <div class="title"><span class="tag" style="background:#3a4ea8">未來都會</span><h2>Tesla 特斯拉</h2><div class="lead">在大城市，欣賞高樓大廈與夜景</div></div>
-          <p>安靜無聲的純電動車滑過燈火通明的大道，透過全景玻璃車頂，抬頭就是兩旁摩天大樓的燈光。</p>
-          <div class="specs"><div>動力<b>純電動</b></div><div>乘客<b>5 人</b></div><div>適合<b>城市夜遊</b></div></div>
-          <button class="choose">選擇這台</button>
+          <div class="title"><span class="tag" style="background:#3a4ea8">未來都會</span><h2><button class="about" aria-expanded="false">Tesla 特斯拉<span class="i" aria-hidden="true">i</span></button></h2><div class="lead">在大城市，欣賞高樓大廈與夜景</div></div>
+          <div class="drive">
+            <svg class="ctrl-svg" viewBox="-86 -40 172 80" aria-hidden="false">
+              <g class="ctrl" data-cap="Tesla 方向盤" data-max="90" data-py="0">
+                <g class="knob">
+          <path d="M-27 -14 v16 q0 16 16 16 h22 q16 0 16 -16 v-16" fill="none" stroke="#1c2233" stroke-width="8" stroke-linecap="round"/>
+          <rect x="-23" y="-4" width="46" height="8" rx="4" fill="#3a4258"/>
+          <rect x="-11" y="-8" width="22" height="16" rx="5" fill="#e6e9f0" stroke="#1c2233" stroke-width="2"/>
+          <circle r="3" fill="#3a4ea8"/>
+                </g>
+              </g>
+            </svg>
+            <div class="drive-txt"><b>Tesla 方向盤</b><span>左右拖曳，轉動方向盤</span></div>
+          </div>
+          <div class="right"><div class="specs"><div>動力<b>純電動</b></div><div>乘客<b>5 人</b></div><div>適合<b>城市夜遊</b></div></div><button class="choose">選擇這台</button></div>
+          <p class="desc" hidden>安靜無聲的純電動車滑過燈火通明的大道，透過全景玻璃車頂，抬頭就是兩旁摩天大樓的燈光。</p>
         </div>
       </section>
 
@@ -643,6 +727,20 @@
   function closePop(slide){
     slide.querySelectorAll('.poi.active').forEach(p => p.classList.remove('active'));
     slide.querySelector('.pop').hidden = true;
+    slide.querySelector('.about').setAttribute('aria-expanded', 'false');
+  }
+  /* 車款介紹：點車名（或點圖上的車子）才顯示在情境圖左下角 */
+  function toggleAbout(slide){
+    const btn = slide.querySelector('.about');
+    if (btn.getAttribute('aria-expanded') === 'true') return closePop(slide);
+    closePop(slide);
+    const wrap = slide.querySelector('.scene-wrap'), pop = wrap.querySelector('.pop');
+    pop.innerHTML = `<button class="x" aria-label="關閉">×</button><h4>${slide.getAttribute('aria-label')}</h4><p>${slide.querySelector('.desc').textContent}</p>`;
+    pop.querySelector('.x').onclick = () => closePop(slide);
+    pop.hidden = false;
+    pop.style.left = '12px';
+    pop.style.top = (wrap.clientHeight - pop.offsetHeight - 12) + 'px';
+    btn.setAttribute('aria-expanded', 'true');
   }
   function openPop(slide, poi, i){
     closePop(slide);
@@ -677,6 +775,8 @@
         poi.classList.contains('active') ? closePop(slide) : openPop(slide, poi, i);
       });
     });
+    slide.querySelector('.about').addEventListener('click', () => toggleAbout(slide));
+    slide.querySelector('.steer').addEventListener('click', e => { e.stopPropagation(); toggleAbout(slide); });
     slide.querySelector('.scene-wrap').addEventListener('click', e => {
       if (!e.target.closest('.pop')) closePop(slide);
     });
@@ -730,7 +830,7 @@
     if (e.key === 'Escape') closePop(slides[index]);
   });
   let startX = null;
-  track.addEventListener('touchstart', e => startX = e.touches[0].clientX, {passive: true});
+  track.addEventListener('touchstart', e => startX = e.target.closest('.ctrl') ? null : e.touches[0].clientX, {passive: true});
   track.addEventListener('touchend', e => {
     if (startX === null) return;
     const dx = e.changedTouches[0].clientX - startX;
@@ -760,6 +860,74 @@
   }
   lanes.forEach(drawLane);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(frame);
+
+  /* 控制器：轉向哪邊，車子就往哪邊移動；放開後控制器會自動回正，車子停在原地 */
+  const steers = slides.map(slide => {
+    const ctrl = slide.querySelector('.ctrl'), car = slide.querySelector('.steer'), knob = ctrl.querySelector('.knob');
+    const d = ctrl.dataset, c = car.dataset;
+    ctrl.prepend(el('circle', {class: 'pad', r: 36}));
+    const arrow = dir => {   // 左右兩側的大箭頭：按住就往那邊轉
+      const g = el('g', {class: 'ar'});
+      g.append(el('circle', {cx: dir * 64, r: 20}), el('path', {d: `M${dir * 56} -11 l${dir * 15} 11 l${dir * -15} 11z`}));
+      return g;
+    };
+    const arL = arrow(-1), arR = arrow(1);
+    const tip = el('title', {}); tip.textContent = `${d.cap}：左右拖曳，或按住左右兩側，控制車子左右移動`;
+    ctrl.append(arL, arR, tip);
+    Object.entries({tabindex: 0, role: 'slider', 'aria-label': `${d.cap}（按住左右方向鍵控制車子）`,
+      'aria-valuemin': -100, 'aria-valuemax': 100, 'aria-valuenow': 0}).forEach(([k, v]) => ctrl.setAttribute(k, v));
+
+    const s = {ctrl, car, knob, arL, arR, max: +d.max, py: +d.py, speed: +c.speed, limit: +c.limit,
+      tilt: +c.tilt, cx: +c.cx, cy: +c.cy, angle: 0, target: 0, x: 0, held: false, key: 0, shown: null};
+    const pad = ctrl.querySelector('.pad');
+    const aim = e => {
+      const r = pad.getBoundingClientRect();
+      const k = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+      s.target = Math.max(-1, Math.min(1, k)) * s.max;
+    };
+    const release = () => { s.held = false; ctrl.classList.remove('grab'); if (!s.key) s.target = 0; };
+    ctrl.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation();
+      s.held = true; ctrl.classList.add('grab'); aim(e);
+      try { ctrl.setPointerCapture(e.pointerId); } catch (err) {}
+      ctrl.focus({preventScroll: true});
+    });
+    ctrl.addEventListener('pointermove', e => { if (s.held) aim(e); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => ctrl.addEventListener(t, release));
+    ctrl.addEventListener('click', e => e.stopPropagation());
+    ctrl.addEventListener('keydown', e => {
+      const k = {ArrowLeft: -1, ArrowRight: 1}[e.key];
+      if (!k) return;
+      e.preventDefault(); e.stopPropagation();   // 控制器選取中時，方向鍵用來開車，不切換車款
+      s.key = k; s.target = k * s.max;
+    });
+    ctrl.addEventListener('keyup', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      s.key = 0; if (!s.held) s.target = 0;
+    });
+    ctrl.addEventListener('blur', () => { s.key = 0; if (!s.held) s.target = 0; });
+    return s;
+  });
+
+  let lastSteer = performance.now();
+  function steerFrame(t){
+    const dt = Math.max(0, Math.min((t - lastSteer) / 1000, .1)); lastSteer = Math.max(lastSteer, t);
+    const s = steers[index];
+    s.angle += (s.target - s.angle) * Math.min(1, dt * (s.target ? 12 : 7));
+    if (!s.target && Math.abs(s.angle) < .05) s.angle = 0;
+    const f = s.angle / s.max;
+    s.x = Math.max(-s.limit, Math.min(s.limit, s.x + f * s.speed * dt));
+    const key = `${s.angle.toFixed(2)}|${s.x.toFixed(1)}`;
+    if (key !== s.shown){
+      s.shown = key;
+      s.knob.setAttribute('transform', `rotate(${s.angle.toFixed(2)} 0 ${s.py})`);
+      s.car.setAttribute('transform', `translate(${s.x.toFixed(1)} 0) rotate(${(f * s.tilt).toFixed(2)} ${s.cx} ${s.cy})`);
+      s.arL.classList.toggle('on', f < -.15); s.arR.classList.toggle('on', f > .15);
+      s.ctrl.setAttribute('aria-valuenow', Math.round(f * 100));
+    }
+    requestAnimationFrame(steerFrame);
+  }
+  requestAnimationFrame(steerFrame);
 
   /* ===== 背景音樂：用 Web Audio 即時合成，每個情境一首，不需要音樂檔 ===== */
   const Music = (() => {
