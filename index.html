@@ -88,7 +88,25 @@
     transition:transform .4s cubic-bezier(.2,1.4,.4,1); z-index:10; max-width:90vw; text-align:center}
   .toast.show{transform:translate(-50%,0)}
 
+  /* 依畫面（情境圖）實際寬度調整資訊列，避免按鈕被擠出去；
+     螢幕矮或 Windows 放大 125%／150% 時，情境圖會比較窄 */
+  @container (max-width:960px){
+    .info{gap:14px; padding:12px 16px}
+    .right{gap:14px}
+    .specs{padding-left:14px}
+    .drive-txt{display:none}           /* 控制器名稱改成滑鼠移上去才顯示 */
+  }
+  @container (max-width:760px){
+    .info{grid-template-columns:1fr auto; row-gap:10px}
+    .drive{grid-column:1/-1; order:3}
+  }
+  @container (max-width:520px){
+    .info{grid-template-columns:1fr}
+    .right{justify-self:stretch; justify-content:space-between}
+  }
   @media (max-width:760px){
+    .drive{order:0}
+    .drive-txt{display:block}
     body{height:auto; min-height:100dvh; overflow:auto; justify-content:flex-start}
     .stage{width:100%}
     .info{grid-template-columns:1fr; gap:12px; padding:14px}
@@ -640,10 +658,10 @@
           <g class="lane" data-color="#e8e8f0" data-speed="1.5"></g>
 
           <!-- POI 霓虹看板 -->
-          <g class="poi" data-name="霓虹看板" data-lx="178" data-ly="132" data-desc="晨美越式洗髮，中壢區超高人氣的洗髮專門店，有中壢和平鎮兩家分店，服務專業親切，附近好停車。">
+          <g class="poi" data-name="霓虹看板" data-lx="178" data-ly="132" data-desc="大城市的廣告看板，晚上會搭配霓虹燈，閃耀吸睛。">
             <g class="flicker" filter="url(#glow)">
               <rect x="140" y="156" width="76" height="40" rx="8" fill="#1a0f2e" stroke="#ff4fd8" stroke-width="3"/>
-              <text x="178" y="184" font-size="22" font-weight="700" text-anchor="middle" fill="#ff9af3">晨 美</text>
+              <text x="178" y="184" font-size="22" font-weight="700" text-anchor="middle" fill="#ff9af3">廣 告</text>
             </g>
           </g>
 
